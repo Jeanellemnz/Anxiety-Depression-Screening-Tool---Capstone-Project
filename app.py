@@ -13,30 +13,139 @@ st.set_page_config(
     layout="wide",
 )
 
+PEACH_BG = "#FDECE0"  # Soft peachy-orange deck background
 PLUM = "#9B2697"      # Anxiety
 ORANGE = "#E06D2B"    # Depression
 NAVY = "#1B365D"      # Screen Time / Gen Z
 TEAL = "#1F7A8C"      # Gen Alpha / Secondary Accent
-GRAY = "#A6A6A6"      # Without Screen Time
+GRAY = "#94A3B8"      # Without Screen Time
 
 st.markdown(
     f"""
     <style>
-    .stApp {{ background-color: #FFFFFF; color: #111827; }}
+    .stApp {{
+        background-color: {PEACH_BG};
+        color: #111827;
+    }}
+    [data-testid="stHeader"] {{
+        background-color: {PEACH_BG};
+    }}
+    h1 {{
+        font-size: 2.8rem !important;
+        font-weight: 900 !important;
+        color: #111827 !important;
+        letter-spacing: -0.02em;
+    }}
+    h2, h3 {{
+        font-size: 1.75rem !important;
+        font-weight: 800 !important;
+        color: #111827 !important;
+    }}
+    h4 {{
+        font-size: 1.35rem !important;
+        font-weight: 800 !important;
+        color: #111827 !important;
+    }}
+    p, .stMarkdown, .stMarkdown p {{
+        font-size: 1.12rem !important;
+        color: #111827 !important;
+    }}
+    [data-testid="stWidgetLabel"] p {{
+        font-size: 1.15rem !important;
+        font-weight: 700 !important;
+        color: #111827 !important;
+    }}
+    [data-testid="stCaptionContainer"] p {{
+        font-size: 1.02rem !important;
+        font-weight: 600 !important;
+        color: #334155 !important;
+    }}
+    div[role="radiogroup"] label p {{
+        font-size: 1.08rem !important;
+        font-weight: 700 !important;
+        color: #111827 !important;
+    }}
+    div[data-baseweb="select"] > div {{
+        font-size: 1.08rem !important;
+        font-weight: 600 !important;
+        background-color: #FFFFFF !important;
+        border-color: #F3CBB0 !important;
+    }}
+    [data-testid="stExpander"] {{
+        background-color: #FFFFFF;
+        border-radius: 10px;
+        border: 1px solid #F3CBB0;
+    }}
+    [data-testid="stExpander"] summary p {{
+        font-size: 1.1rem !important;
+        font-weight: 700 !important;
+        color: #111827 !important;
+    }}
     .risk-card {{
         background-color: #FFFFFF;
-        border: 1px solid #E2E8F0;
-        border-radius: 10px;
-        padding: 16px 18px;
+        border: 1px solid #F3CBB0;
+        border-radius: 12px;
+        padding: 20px 22px;
         margin-bottom: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
     }}
-    .anx-card {{ border-top: 5px solid {PLUM}; }}
-    .dep-card {{ border-top: 5px solid {ORANGE}; }}
-    .job1-card {{ border-left: 5px solid {NAVY}; background-color: #F8FAFC; padding: 14px 16px; border-radius: 8px; }}
-    .job2-card {{ border-left: 5px solid {TEAL}; background-color: #F8FAFC; padding: 14px 16px; border-radius: 8px; }}
-    .big-num-anx {{ font-size: 2.3rem; font-weight: 800; color: {PLUM}; margin: 2px 0; }}
-    .big-num-dep {{ font-size: 2.3rem; font-weight: 800; color: {ORANGE}; margin: 2px 0; }}
-    .sub-meta {{ font-size: 0.88rem; color: #475569; margin: 2px 0; }}
+    .anx-card {{ border-top: 6px solid {PLUM}; }}
+    .dep-card {{ border-top: 6px solid {ORANGE}; }}
+    .card-title {{
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: #111827;
+        margin-bottom: 4px;
+    }}
+    .big-num-anx {{
+        font-size: 3.1rem;
+        font-weight: 900;
+        color: {PLUM};
+        line-height: 1.1;
+        margin: 6px 0;
+    }}
+    .big-num-dep {{
+        font-size: 3.1rem;
+        font-weight: 900;
+        color: {ORANGE};
+        line-height: 1.1;
+        margin: 6px 0;
+    }}
+    .status-line {{
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #111827;
+        margin: 6px 0;
+    }}
+    .sub-meta {{
+        font-size: 1.02rem;
+        font-weight: 600;
+        color: #334155;
+        margin: 2px 0;
+    }}
+    .job1-card {{
+        border-left: 6px solid {NAVY};
+        background-color: #FFFFFF;
+        padding: 18px 20px;
+        border-radius: 10px;
+        font-size: 1.08rem;
+        line-height: 1.5;
+        color: #111827;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }}
+    .job2-card {{
+        border-left: 6px solid {TEAL};
+        background-color: #FFFFFF;
+        padding: 18px 20px;
+        border-radius: 10px;
+        font-size: 1.08rem;
+        line-height: 1.5;
+        color: #111827;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }}
+    hr {{
+        border-color: #F3CBB0 !important;
+    }}
     </style>
     """,
     unsafe_allow_html=True,
@@ -52,7 +161,7 @@ BASE_ANX = 17.59
 BASE_DEP = 8.24
 
 
-# Survey Option Maps & 1-Click Panel Demo 
+# Survey Option Maps & 1-Click Panel Demo Scenarios
 
 SEX_MAP = {"Male": 0.0, "Female": 1.0}
 
@@ -146,7 +255,7 @@ st.divider()
 
 # Main Layout: Survey Inputs (Left) | Live Dashboard (Right)
 
-left_col, right_col = st.columns([1.0, 1.65], gap="large")
+left_col, right_col = st.columns([1.0, 1.55], gap="large")
 
 with left_col:
     st.subheader("Quick Intake Survey (Top 7 Clues)")
@@ -300,9 +409,9 @@ with right_col:
         st.markdown(
             f"""
             <div class="risk-card anx-card">
-                <div class="sub-meta"><strong>Estimated Anxiety Risk</strong></div>
+                <div class="card-title">Estimated Anxiety Risk</div>
                 <div class="big-num-anx">{anx_prob:.1f}%</div>
-                <div class="sub-meta">{anx_status}</div>
+                <div class="status-line">{anx_status}</div>
                 <div class="sub-meta">vs. U.S. avg ({BASE_ANX:.1f}%): <strong>{anx_prob - BASE_ANX:+.1f} pp</strong> | Cutoff: {CUT_ANX:.1f}%</div>
             </div>
             """,
@@ -314,9 +423,9 @@ with right_col:
         st.markdown(
             f"""
             <div class="risk-card dep-card">
-                <div class="sub-meta"><strong>Estimated Depression Risk</strong></div>
+                <div class="card-title">Estimated Depression Risk</div>
                 <div class="big-num-dep">{dep_prob:.1f}%</div>
-                <div class="sub-meta">{dep_status}</div>
+                <div class="status-line">{dep_status}</div>
                 <div class="sub-meta">vs. U.S. avg ({BASE_DEP:.1f}%): <strong>{dep_prob - BASE_DEP:+.1f} pp</strong> | Cutoff: {CUT_DEP:.1f}%</div>
             </div>
             """,
@@ -324,78 +433,34 @@ with right_col:
         )
         st.progress(min(max(int(round(dep_prob)), 0), 100))
 
-    # Live Chart 1: With vs. Without Screen Time
+    # Live Chart: With vs. Without Screen Time
     st.markdown("#### Live Screening Check: With vs. Without Screen Time")
-    fig_bar, ax_bar = plt.subplots(figsize=(8.2, 2.3), dpi=140)
+    fig_bar, ax_bar = plt.subplots(figsize=(8.6, 3.0), dpi=150)
+    fig_bar.patch.set_facecolor("#FFFFFF")
+    ax_bar.set_facecolor("#FFFFFF")
+
     y_pos = np.array([1.0, 0.0])
-    bar_h = 0.32
+    bar_h = 0.34
 
     ax_bar.barh(y_pos + bar_h / 2, [anx_prob, dep_prob], height=bar_h, color=[PLUM, ORANGE], label="With Screen Time")
     ax_bar.barh(y_pos - bar_h / 2, [anx_noscr, dep_noscr], height=bar_h, color=GRAY, label="Without Screen Time")
 
-    ax_bar.text(anx_prob + 1.2, 1.0 + bar_h / 2, f"{anx_prob:.1f}% (With)", va="center", fontsize=8.8, fontweight="bold", color=PLUM)
-    ax_bar.text(anx_noscr + 1.2, 1.0 - bar_h / 2, f"{anx_noscr:.1f}% (Without)", va="center", fontsize=8.8, fontweight="bold", color="#64748B")
-    ax_bar.text(dep_prob + 1.2, 0.0 + bar_h / 2, f"{dep_prob:.1f}% (With)", va="center", fontsize=8.8, fontweight="bold", color=ORANGE)
-    ax_bar.text(dep_noscr + 1.2, 0.0 - bar_h / 2, f"{dep_noscr:.1f}% (Without)", va="center", fontsize=8.8, fontweight="bold", color="#64748B")
+    ax_bar.text(anx_prob + 1.5, 1.0 + bar_h / 2, f"{anx_prob:.1f}% (With)", va="center", fontsize=12, fontweight="bold", color=PLUM)
+    ax_bar.text(anx_noscr + 1.5, 1.0 - bar_h / 2, f"{anx_noscr:.1f}% (Without)", va="center", fontsize=12, fontweight="bold", color="#475569")
+    ax_bar.text(dep_prob + 1.5, 0.0 + bar_h / 2, f"{dep_prob:.1f}% (With)", va="center", fontsize=12, fontweight="bold", color=ORANGE)
+    ax_bar.text(dep_noscr + 1.5, 0.0 - bar_h / 2, f"{dep_noscr:.1f}% (Without)", va="center", fontsize=12, fontweight="bold", color="#475569")
 
     ax_bar.set_yticks(y_pos)
-    ax_bar.set_yticklabels(["Anxiety", "Depression"], fontsize=10, fontweight="bold")
-    ax_bar.set_xlim(0, min(115, max(anx_prob, dep_prob, anx_noscr, dep_noscr, 25) + 22))
-    ax_bar.set_xlabel("Predicted Risk (%) — Dropping Screen Time Barely Shifts Screening Scores")
+    ax_bar.set_yticklabels(["Anxiety", "Depression"], fontsize=13, fontweight="bold", color="#111827")
+    ax_bar.tick_params(axis="x", labelsize=11, colors="#111827")
+    ax_bar.set_xlim(0, min(130, max(anx_prob, dep_prob, anx_noscr, dep_noscr, 25) + 34))
+    ax_bar.set_xlabel("Predicted Risk (%) — Dropping Screen Time Barely Shifts Screening Scores", fontsize=11.5, fontweight="bold", color="#111827", labelpad=8)
     ax_bar.spines["top"].set_visible(False)
     ax_bar.spines["right"].set_visible(False)
     ax_bar.grid(axis="x", linestyle="--", alpha=0.35)
     fig_bar.tight_layout()
     st.pyplot(fig_bar, use_container_width=True)
     plt.close(fig_bar)
-
-    # Live Chart 2: What-If Screen-Time Curve
-    st.markdown("#### What-If Curve: How Daily Screen Hours Shift This Child's Risk")
-    hours_grid = np.array([1, 2, 3, 4, 5])
-    hour_labels = ["<1 hr", "1 hr", "2 hrs", "3 hrs", "4+ hrs"]
-
-    curve_df = pd.concat([row_full] * 5, ignore_index=True)
-    curve_df["SCREENTIME"] = [1.0, 2.0, 3.0, 4.0, 5.0]
-    anx_curve = bundle["anx_full"].predict_proba(curve_df)[:, 1] * 100.0
-    dep_curve = bundle["dep_full"].predict_proba(curve_df)[:, 1] * 100.0
-
-    fig_line, ax = plt.subplots(figsize=(8.2, 3.3), dpi=140)
-    ax.axvspan(4, 5.2, color="#FEF3C7", alpha=0.55, label="4+ hr Guardrail Zone")
-    ax.plot(hours_grid, anx_curve, marker="o", linewidth=2.5, color=PLUM, label="Anxiety Risk (%)")
-    ax.plot(hours_grid, dep_curve, marker="s", linewidth=2.5, color=ORANGE, label="Depression Risk (%)")
-
-    ax.axhline(CUT_ANX, linestyle=":", linewidth=1.2, color=PLUM, alpha=0.65)
-    ax.axhline(CUT_DEP, linestyle=":", linewidth=1.2, color=ORANGE, alpha=0.65)
-
-    ax.scatter([screentime], [anx_prob], s=110, color=PLUM, edgecolor="black", zorder=5)
-    ax.scatter([screentime], [dep_prob], s=110, color=ORANGE, edgecolor="black", zorder=5)
-
-    ax.annotate(f"{anx_curve[0]:.1f}%", (1, anx_curve[0]), textcoords="offset points", xytext=(0, 8), ha="center", fontsize=8.5, fontweight="bold", color=PLUM)
-    ax.annotate(f"{anx_curve[1]:.1f}%", (2, anx_curve[1]), textcoords="offset points", xytext=(0, 8), ha="center", fontsize=8.5, fontweight="bold", color=PLUM)
-    ax.annotate(f"{anx_curve[2]:.1f}%", (3, anx_curve[2]), textcoords="offset points", xytext=(0, 8), ha="center", fontsize=8.5, fontweight="bold", color=PLUM)
-    ax.annotate(f"{anx_curve[3]:.1f}%", (4, anx_curve[3]), textcoords="offset points", xytext=(0, 8), ha="center", fontsize=8.5, fontweight="bold", color=PLUM)
-    ax.annotate(f"{anx_curve[4]:.1f}%", (5, anx_curve[4]), textcoords="offset points", xytext=(0, 8), ha="center", fontsize=8.5, fontweight="bold", color=PLUM)
-
-    ax.annotate(f"{dep_curve[0]:.1f}%", (1, dep_curve[0]), textcoords="offset points", xytext=(0, -14), ha="center", fontsize=8.5, fontweight="bold", color=ORANGE)
-    ax.annotate(f"{dep_curve[1]:.1f}%", (2, dep_curve[1]), textcoords="offset points", xytext=(0, -14), ha="center", fontsize=8.5, fontweight="bold", color=ORANGE)
-    ax.annotate(f"{dep_curve[2]:.1f}%", (3, dep_curve[2]), textcoords="offset points", xytext=(0, -14), ha="center", fontsize=8.5, fontweight="bold", color=ORANGE)
-    ax.annotate(f"{dep_curve[3]:.1f}%", (4, dep_curve[3]), textcoords="offset points", xytext=(0, -14), ha="center", fontsize=8.5, fontweight="bold", color=ORANGE)
-    ax.annotate(f"{dep_curve[4]:.1f}%", (5, dep_curve[4]), textcoords="offset points", xytext=(0, -14), ha="center", fontsize=8.5, fontweight="bold", color=ORANGE)
-
-    ax.set_xticks(hours_grid)
-    ax.set_xticklabels(hour_labels)
-    ax.set_xlim(0.7, 5.3)
-    top_y = max(float(np.max(anx_curve)), float(np.max(dep_curve))) + 14
-    ax.set_ylim(0, min(105, max(30, top_y)))
-    ax.set_ylabel("Predicted Risk (%)")
-    ax.set_xlabel("Daily Recreational Screen Time (Dotted Lines = Model 4 Screening Cutoffs)")
-    ax.legend(frameon=True, facecolor="white", loc="upper left", fontsize=8.5)
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
-    ax.grid(axis="y", linestyle="--", alpha=0.35)
-    fig_line.tight_layout()
-    st.pyplot(fig_line, use_container_width=True)
-    plt.close(fig_line)
 
     # Tailored Two-Job Action Plan
     st.markdown("#### Recommended Two-Job Action Plan")
