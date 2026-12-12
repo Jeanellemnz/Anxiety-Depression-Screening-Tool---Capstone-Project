@@ -175,7 +175,7 @@ BASE_DEP = 8.24
 SURVEY_YEAR = 2025
 
 
-# Survey Option Maps & 1-Click Panel Demo Scenarios
+# Survey Option Maps & 1-Click Panel Demo Scenarios (Boys & Girls)
 
 SEX_MAP = {"Male": 0.0, "Female": 1.0}
 
@@ -239,14 +239,29 @@ TIER_MAP = {
 }
 
 PRESETS = {
-    "Healthy Baseline (Age 10)": {
+    "Healthy Baseline (Age 10 — Boy)": {
         "age": 10, "sex_idx": 0, "screen_idx": 1, "friend_idx": 0,
         "bullied_idx": 0, "behav_idx": 0, "learn_idx": 0,
         "desc": (
-            "10-year-old boy (Gen Alpha) with 1 hr/day of screen time and no social or clinical risk factors. "
+            "10-year-old boy (Gen Alpha) with 1 hr/day of screen time and no social or clinical risk factors."
         ),
     },
-    "Screen-Heavy Teen (4+ hrs, No Other Risks)": {
+    "Healthy Baseline (Age 10 — Girl)": {
+        "age": 10, "sex_idx": 1, "screen_idx": 1, "friend_idx": 0,
+        "bullied_idx": 0, "behav_idx": 0, "learn_idx": 0,
+        "desc": (
+            "10-year-old girl (Gen Alpha) with 1 hr/day of screen time and no social or clinical risk factors."
+        ),
+    },
+    "Screen-Heavy Teen (4+ hrs, No Other Risks — Boy)": {
+        "age": 15, "sex_idx": 0, "screen_idx": 4, "friend_idx": 0,
+        "bullied_idx": 0, "behav_idx": 0, "learn_idx": 0,
+        "desc": (
+            "15-year-old boy (Gen Z) with 4+ hrs/day of screen time, but strong friendships, no bullying, and no "
+            "clinical history."
+        ),
+    },
+    "Screen-Heavy Teen (4+ hrs, No Other Risks — Girl)": {
         "age": 15, "sex_idx": 1, "screen_idx": 4, "friend_idx": 0,
         "bullied_idx": 0, "behav_idx": 0, "learn_idx": 0,
         "desc": (
@@ -254,7 +269,15 @@ PRESETS = {
             "clinical history."
         ),
     },
-    "Social & Clinical Risk (<1 hr Screen)": {
+    "Social & Clinical Risk (<1 hr Screen — Boy)": {
+        "age": 15, "sex_idx": 0, "screen_idx": 0, "friend_idx": 2,
+        "bullied_idx": 3, "behav_idx": 1, "learn_idx": 0,
+        "desc": (
+            "15-year-old boy (Gen Z) with under 1 hr/day of screen time, but severe difficulty making friends, "
+            "weekly bullying, and behavioral/conduct history."
+        ),
+    },
+    "Social & Clinical Risk (<1 hr Screen — Girl)": {
         "age": 15, "sex_idx": 1, "screen_idx": 0, "friend_idx": 2,
         "bullied_idx": 3, "behav_idx": 1, "learn_idx": 0,
         "desc": (
@@ -262,7 +285,15 @@ PRESETS = {
             "weekly bullying, and behavioral/conduct history."
         ),
     },
-    "High-Risk Teen (All Risk Factors)": {
+    "High-Risk Teen (All Risk Factors — Boy)": {
+        "age": 16, "sex_idx": 0, "screen_idx": 4, "friend_idx": 2,
+        "bullied_idx": 3, "behav_idx": 1, "learn_idx": 1,
+        "desc": (
+            "16-year-old boy (Gen Z) combining 4+ hrs/day of screen time with peer isolation, weekly bullying, "
+            "behavioral issues, and a learning disability."
+        ),
+    },
+    "High-Risk Teen (All Risk Factors — Girl)": {
         "age": 16, "sex_idx": 1, "screen_idx": 4, "friend_idx": 2,
         "bullied_idx": 3, "behav_idx": 1, "learn_idx": 1,
         "desc": (
@@ -278,7 +309,7 @@ PRESETS = {
 st.title("Youth Mental Health Risk Screener")
 st.caption(
     "BDA 650 Capstone Prototype | Powered by Model 4 Tier 2 Clinical Gradient Boosting "
-    "(NSCH 2018–2025, N = 222,338 | Val AUC: 80.9% Anxiety / 87.4% Depression) | "
+    "(NSCH 2018–2025 | Screening Accuracy (AUC): 80.9% Anxiety / 87.4% Depression) | "
     "Jeanelle Zabula & Delysia McAllister"
 )
 
