@@ -18,7 +18,6 @@ PLUM = "#9B2697"      # Anxiety
 ORANGE = "#E06D2B"    # Depression
 NAVY = "#1B365D"      # Screen Time / Gen Z
 TEAL = "#1F7A8C"      # Gen Alpha / Secondary Accent
-GRAY = "#94A3B8"      # Without Screen Time
 
 st.markdown(
     f"""
@@ -230,7 +229,7 @@ PRESETS = {
         "age": 10, "sex_idx": 0, "screen_idx": 1, "friend_idx": 0,
         "bullied_idx": 0, "behav_idx": 0, "learn_idx": 0,
     },
-    "Screen-Heavy Teen (4+ hrs, No Flags)": {
+    "Screen-Heavy Teen (4+ hrs, No Other Risks)": {
         "age": 15, "sex_idx": 1, "screen_idx": 4, "friend_idx": 0,
         "bullied_idx": 0, "behav_idx": 0, "learn_idx": 0,
     },
@@ -238,7 +237,7 @@ PRESETS = {
         "age": 15, "sex_idx": 1, "screen_idx": 0, "friend_idx": 2,
         "bullied_idx": 3, "behav_idx": 1, "learn_idx": 0,
     },
-    "High-Risk Flagged Teen (All Clues)": {
+    "High-Risk Teen (All Risk Factors)": {
         "age": 16, "sex_idx": 1, "screen_idx": 4, "friend_idx": 2,
         "bullied_idx": 3, "behav_idx": 1, "learn_idx": 1,
     },
@@ -250,7 +249,7 @@ PRESETS = {
 st.title("Youth Mental Health Risk Screener")
 st.caption(
     "BDA 650 Capstone Prototype | Powered by Model 4 Tier 2 Clinical Gradient Boosting "
-    "(NSCH 2018–2025, N = 222,338 | Val AUC: 80.9% Anxiety / 87.4% Depression) | "
+    "(NSCH 2018–2025 | Screening Accuracy (AUC): 80.9% Anxiety / 87.4% Depression) | "
     "Jeanelle Zabula & Delysia McAllister"
 )
 
@@ -360,7 +359,7 @@ with left_col:
         )
 
 
-# Map All 13 Inputs & Run Model 4 Tier 2 Clinical Inference
+# Map All 13 Inputs & Run Full Model 4 Tier 2 Clinical Inference
 
 female = SEX_MAP[sex_label]
 screentime = SCREEN_MAP[screen_label]
@@ -389,13 +388,8 @@ row_full = pd.DataFrame([{
     "BEHAV_PROB_BIN": behav_prob,
 }])[bundle["clinic_features"]]
 
-row_noscr = row_full[bundle["clinic_noscreen"]]
-
 anx_prob = float(bundle["anx_full"].predict_proba(row_full)[0, 1] * 100.0)
 dep_prob = float(bundle["dep_full"].predict_proba(row_full)[0, 1] * 100.0)
-
-anx_noscr = float(bundle["anx_noscr"].predict_proba(row_noscr)[0, 1] * 100.0)
-dep_noscr = float(bundle["dep_noscr"].predict_proba(row_noscr)[0, 1] * 100.0)
 
 anx_status = TIER_MAP[int(anx_prob >= CUT_ANX) + int(anx_prob >= CUT_ANX * 1.5)]
 dep_status = TIER_MAP[int(dep_prob >= CUT_DEP) + int(dep_prob >= CUT_DEP * 1.5)]
@@ -414,7 +408,7 @@ with right_col:
                 <div class="card-title">Estimated Anxiety Risk</div>
                 <div class="big-num-anx">{anx_prob:.1f}%</div>
                 <div class="status-line">{anx_status}</div>
-                <div class="sub-meta">vs. U.S. avg ({BASE_ANX:.1f}%): <strong>{anx_prob - BASE_ANX:+.1f} pp</strong> | Cutoff: {CUT_ANX:.1f}%</div>
+                <div class="sub-meta">vs. U.S. avg ({BASE_ANX:.1f}%): <strong>{anx_prob - BASE_ANX:+.1f} pp</strong> | Screening Cutoff: {CUT_ANX:.1f}%</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -428,38 +422,56 @@ with right_col:
                 <div class="card-title">Estimated Depression Risk</div>
                 <div class="big-num-dep">{dep_prob:.1f}%</div>
                 <div class="status-line">{dep_status}</div>
-                <div class="sub-meta">vs. U.S. avg ({BASE_DEP:.1f}%): <strong>{dep_prob - BASE_DEP:+.1f} pp</strong> | Cutoff: {CUT_DEP:.1f}%</div>
+                <div class="sub-meta">vs. U.S. avg ({BASE_DEP:.1f}%): <strong>{dep_prob - BASE_DEP:+.1f} pp</strong> | Screening Cutoff: {CUT_DEP:.1f}%</div>
             </div>
             """,
             unsafe_allow_html=True,
         )
         st.progress(min(max(int(round(dep_prob)), 0), 100))
 
-    # Live Chart: With vs. Without Screen Time
-    st.markdown("#### Live Screening Check: With vs. Without Screen Time")
+    # Live Chart: Full Model 4 Risk vs. Screening Cutoff
+    st.markdown("#### Predicted Risk vs. Clinical Screening Cutoff")
     fig_bar, ax_bar = plt.subplots(figsize=(8.6, 3.0), dpi=150)
     fig_bar.patch.set_facecolor("#FFFFFF")
     ax_bar.set_facecolor("#FFFFFF")
 
     y_pos = np.array([1.0, 0.0])
-    bar_h = 0.34
+    bar_h = 0.48
 
-    ax_bar.barh(y_pos + bar_h / 2, [anx_prob, dep_prob], height=bar_h, color=[PLUM, ORANGE], label="With Screen Time")
-    ax_bar.barh(y_pos - bar_h / 2, [anx_noscr, dep_noscr], height=bar_h, color=GRAY, label="Without Screen Time")
+    ax_bar.barh(y_pos, [anx_prob, dep_prob], height=bar_h, color=[PLUM, ORANGE], zorder=3)
 
-    ax_bar.text(anx_prob + 1.5, 1.0 + bar_h / 2, f"{anx_prob:.1f}% (With)", va="center", fontsize=12, fontweight="bold", color=PLUM)
-    ax_bar.text(anx_noscr + 1.5, 1.0 - bar_h / 2, f"{anx_noscr:.1f}% (Without)", va="center", fontsize=12, fontweight="bold", color="#475569")
-    ax_bar.text(dep_prob + 1.5, 0.0 + bar_h / 2, f"{dep_prob:.1f}% (With)", va="center", fontsize=12, fontweight="bold", color=ORANGE)
-    ax_bar.text(dep_noscr + 1.5, 0.0 - bar_h / 2, f"{dep_noscr:.1f}% (Without)", va="center", fontsize=12, fontweight="bold", color="#475569")
+    ax_bar.vlines(CUT_ANX, 0.65, 1.35, colors=NAVY, linestyles="--", linewidth=2.2, zorder=4)
+    ax_bar.vlines(CUT_DEP, -0.35, 0.35, colors=NAVY, linestyles="--", linewidth=2.2, zorder=4)
+
+    ax_bar.text(
+        CUT_ANX, 1.38, f"Cutoff: {CUT_ANX:.1f}%",
+        ha="center", va="bottom", fontsize=10.5, fontweight="bold", color=NAVY,
+    )
+    ax_bar.text(
+        CUT_DEP, -0.38, f"Cutoff: {CUT_DEP:.1f}%",
+        ha="center", va="top", fontsize=10.5, fontweight="bold", color=NAVY,
+    )
+
+    ax_bar.text(
+        anx_prob + 1.5, 1.0, f"{anx_prob:.1f}%",
+        va="center", fontsize=13, fontweight="bold", color=PLUM, zorder=6,
+        bbox=dict(facecolor="white", edgecolor="none", pad=1.5, alpha=0.85),
+    )
+    ax_bar.text(
+        dep_prob + 1.5, 0.0, f"{dep_prob:.1f}%",
+        va="center", fontsize=13, fontweight="bold", color=ORANGE, zorder=6,
+        bbox=dict(facecolor="white", edgecolor="none", pad=1.5, alpha=0.85),
+    )
 
     ax_bar.set_yticks(y_pos)
     ax_bar.set_yticklabels(["Anxiety", "Depression"], fontsize=13, fontweight="bold", color="#111827")
+    ax_bar.set_ylim(-0.68, 1.68)
     ax_bar.tick_params(axis="x", labelsize=11, colors="#111827")
-    ax_bar.set_xlim(0, min(130, max(anx_prob, dep_prob, anx_noscr, dep_noscr, 25) + 34))
-    ax_bar.set_xlabel("Predicted Risk (%) — Dropping Screen Time Barely Shifts Screening Scores", fontsize=11.5, fontweight="bold", color="#111827", labelpad=8)
+    ax_bar.set_xlim(0, min(115, max(anx_prob, dep_prob, CUT_ANX, 25) + 18))
+    ax_bar.set_xlabel("Predicted Risk (%) — Dashed Line = Model 4 Optimal Screening Cutoff (Youden's J)", fontsize=11, fontweight="bold", color="#111827", labelpad=8)
     ax_bar.spines["top"].set_visible(False)
     ax_bar.spines["right"].set_visible(False)
-    ax_bar.grid(axis="x", linestyle="--", alpha=0.35)
+    ax_bar.grid(axis="x", linestyle="--", alpha=0.35, zorder=0)
     fig_bar.tight_layout()
     st.pyplot(fig_bar, use_container_width=True)
     plt.close(fig_bar)
