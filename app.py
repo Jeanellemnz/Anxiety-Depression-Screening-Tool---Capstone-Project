@@ -159,6 +159,7 @@ CUT_ANX = bundle["cut_anx"] * 100.0
 CUT_DEP = bundle["cut_dep"] * 100.0
 BASE_ANX = 17.59
 BASE_DEP = 8.24
+SURVEY_YEAR = 2025
 
 
 # Survey Option Maps & 1-Click Panel Demo Scenarios
@@ -194,6 +195,16 @@ PHYS_MAP = {
     "1–3 days/week": 2.0,
     "4–6 days/week": 3.0,
     "Every day": 4.0,
+}
+
+SLEEP_MAP = {
+    "Less than 6 hours": 1.0,
+    "6 hours": 2.0,
+    "7 hours": 3.0,
+    "8 hours": 4.0,
+    "9 hours": 5.0,
+    "10 hours": 6.0,
+    "11 or more hours": 7.0,
 }
 
 BMI_MAP = {
@@ -267,7 +278,9 @@ with left_col:
         value=p["age"],
         key=f"age_{preset_name}",
     )
-    cohort_box = st.empty()
+    birth_year = int(SURVEY_YEAR - age)
+    genz_bin = int(birth_year <= 2012)
+    st.caption(f"Cohort: **{COHORT_MAP[genz_bin]}** (Birth Year: {birth_year})")
 
     sex_label = st.radio(
         "Biological Sex",
@@ -321,16 +334,15 @@ with left_col:
 
     with st.expander("Optional: Adjust Background Factors (U.S. Median Defaults)", expanded=False):
         phys_label = st.selectbox(
-            "Physical Activity (60+ min/day)",
+            "Physical Activity (Days/Week with 1+ Hr Exercise)",
             list(PHYS_MAP.keys()),
             index=2,
             key=f"phys_{preset_name}",
         )
-        hoursleep = st.slider(
-            "Nightly Sleep Bracket (1 = Lowest / <6 hrs, 7 = Highest / 11+ hrs)",
-            min_value=1,
-            max_value=7,
-            value=5,
+        sleep_label = st.selectbox(
+            "Hours of Sleep per Night",
+            list(SLEEP_MAP.keys()),
+            index=4,
             key=f"sleep_{preset_name}",
         )
         bmi_label = st.selectbox(
@@ -346,20 +358,9 @@ with left_col:
             horizontal=True,
             key=f"rep_{preset_name}",
         )
-        survey_year = st.slider(
-            "Survey Year",
-            min_value=2018,
-            max_value=2025,
-            value=2025,
-            key=f"year_{preset_name}",
-        )
 
 
 # Map All 13 Inputs & Run Model 4 Tier 2 Clinical Inference
-
-birth_year = int(survey_year - age)
-genz_bin = int(birth_year <= 2012)
-cohort_box.caption(f"Cohort: **{COHORT_MAP[genz_bin]}** (Birth Year: {birth_year})")
 
 female = SEX_MAP[sex_label]
 screentime = SCREEN_MAP[screen_label]
@@ -368,13 +369,14 @@ bullied = BULLIED_MAP[bullied_label]
 behav_prob = YN_MAP[behav_label]
 learn_dis = YN_MAP[learn_label]
 physactiv = PHYS_MAP[phys_label]
+hoursleep = SLEEP_MAP[sleep_label]
 bmiclass = BMI_MAP[bmi_label]
 repeated = YN_MAP[repeated_label]
 
 row_full = pd.DataFrame([{
     "SCREENTIME": screentime,
     "PHYSACTIV": physactiv,
-    "HOURSLEEP": float(hoursleep),
+    "HOURSLEEP": hoursleep,
     "BMICLASS": bmiclass,
     "BULLIED_R": bullied,
     "MAKEFRIEND": makefriend,
@@ -382,7 +384,7 @@ row_full = pd.DataFrame([{
     "FEMALE_BIN": female,
     "AGE": int(age),
     "GENZ_BIN": int(genz_bin),
-    "SURVEY_YEAR": int(survey_year),
+    "SURVEY_YEAR": int(SURVEY_YEAR),
     "LEARN_DIS_BIN": learn_dis,
     "BEHAV_PROB_BIN": behav_prob,
 }])[bundle["clinic_features"]]
