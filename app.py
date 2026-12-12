@@ -321,3 +321,4 @@ with left_col:
         list(SEX_MAP.keys()),
         index=p["sex_idx"],
         horizontal=True,
+    )
