@@ -131,7 +131,7 @@ st.title("Youth Mental Health Risk Screener")
 st.caption(
     "BDA 650 Capstone Prototype | Powered by Model 4 Tier 2 Clinical Gradient Boosting "
     "(NSCH 2018–2025, N = 222,338 | Val AUC: 80.9% Anxiety / 87.4% Depression) | "
-    "Delysia McAllister & Jeanelle Zabula"
+    "Jeanelle Zabula & Delysia McAllister"
 )
 
 preset_name = st.radio(
