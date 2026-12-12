@@ -243,8 +243,7 @@ PRESETS = {
         "age": 10, "sex_idx": 0, "screen_idx": 1, "friend_idx": 0,
         "bullied_idx": 0, "behav_idx": 0, "learn_idx": 0,
         "desc": (
-            "10-year-old boy (Gen Alpha) with 1 hr/day of screen time and no social or clinical risk factors — "
-            "serves as the low-risk baseline anchor."
+            "10-year-old boy (Gen Alpha) with 1 hr/day of screen time and no social or clinical risk factors "
         ),
     },
     "Screen-Heavy Teen (4+ hrs, No Other Risks)": {
@@ -252,7 +251,7 @@ PRESETS = {
         "bullied_idx": 0, "behav_idx": 0, "learn_idx": 0,
         "desc": (
             "15-year-old girl (Gen Z) with 4+ hrs/day of screen time, but strong friendships, no bullying, and no "
-            "clinical history — isolates screen exposure alone (triggers Job 1 teen guardrails)."
+            "clinical history."
         ),
     },
     "Social & Clinical Risk (<1 hr Screen)": {
@@ -260,7 +259,7 @@ PRESETS = {
         "bullied_idx": 3, "behav_idx": 1, "learn_idx": 0,
         "desc": (
             "15-year-old girl (Gen Z) with under 1 hr/day of screen time, but severe difficulty making friends, "
-            "weekly bullying, and behavioral/conduct history — shows why social & clinical clues drive Job 2 screening."
+            "weekly bullying, and behavioral/conduct history."
         ),
     },
     "High-Risk Teen (All Risk Factors)": {
@@ -268,7 +267,7 @@ PRESETS = {
         "bullied_idx": 3, "behav_idx": 1, "learn_idx": 1,
         "desc": (
             "16-year-old girl (Gen Z) combining 4+ hrs/day of screen time with peer isolation, weekly bullying, "
-            "behavioral issues, and a learning disability — triggers both Job 1 guardrails and Job 2 high-priority follow-up."
+            "behavioral issues, and a learning disability."
         ),
     },
 }
