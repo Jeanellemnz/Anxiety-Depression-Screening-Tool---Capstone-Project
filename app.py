@@ -243,7 +243,7 @@ PRESETS = {
         "age": 10, "sex_idx": 0, "screen_idx": 1, "friend_idx": 0,
         "bullied_idx": 0, "behav_idx": 0, "learn_idx": 0,
         "desc": (
-            "10-year-old boy (Gen Alpha) with 1 hr/day of screen time and no social or clinical risk factors "
+            "10-year-old boy (Gen Alpha) with 1 hr/day of screen time and no social or clinical risk factors. "
         ),
     },
     "Screen-Heavy Teen (4+ hrs, No Other Risks)": {
@@ -320,4 +320,248 @@ with left_col:
         list(SEX_MAP.keys()),
         index=p["sex_idx"],
         horizontal=True,
+        key=f"sex_{preset_name}",
     )
+
+    st.markdown("**Social Clues (Top Predictors)**")
+    friend_label = st.selectbox(
+        "Trouble Making or Keeping Friends",
+        list(FRIEND_MAP.keys()),
+        index=p["friend_idx"],
+        key=f"friend_{preset_name}",
+    )
+
+    bullied_label = st.selectbox(
+        "Being Bullied (Past 12 Months)",
+        list(BULLIED_MAP.keys()),
+        index=p["bullied_idx"],
+        key=f"bullied_{preset_name}",
+    )
+
+    st.markdown("**Clinical History Clues**")
+    c1, c2 = st.columns(2)
+    with c1:
+        behav_label = st.radio(
+            "Behavioral / Conduct Problems?",
+            list(YN_MAP.keys()),
+            index=p["behav_idx"],
+            horizontal=True,
+            key=f"behav_{preset_name}",
+        )
+    with c2:
+        learn_label = st.radio(
+            "Learning Disability?",
+            list(YN_MAP.keys()),
+            index=p["learn_idx"],
+            horizontal=True,
+            key=f"learn_{preset_name}",
+        )
+
+    st.markdown("**Digital Exposure**")
+    screen_label = st.selectbox(
+        "Daily Recreational Screen Time",
+        list(SCREEN_MAP.keys()),
+        index=p["screen_idx"],
+        key=f"screen_{preset_name}",
+    )
+
+    with st.expander("Optional: Adjust Background Factors (U.S. Median Defaults)", expanded=False):
+        phys_label = st.selectbox(
+            "Physical Activity (Days/Week with 1+ Hr Exercise)",
+            list(PHYS_MAP.keys()),
+            index=2,
+            key=f"phys_{preset_name}",
+        )
+        sleep_label = st.selectbox(
+            "Hours of Sleep per Night",
+            list(SLEEP_MAP.keys()),
+            index=4,
+            key=f"sleep_{preset_name}",
+        )
+        bmi_label = st.selectbox(
+            "BMI Category",
+            list(BMI_MAP.keys()),
+            index=1,
+            key=f"bmi_{preset_name}",
+        )
+        repeated_label = st.radio(
+            "Ever Repeated a Grade?",
+            list(YN_MAP.keys()),
+            index=0,
+            horizontal=True,
+            key=f"rep_{preset_name}",
+        )
+
+
+# Map All 13 Inputs & Run Full Model 4 Tier 2 Clinical Inference
+
+female = SEX_MAP[sex_label]
+screentime = SCREEN_MAP[screen_label]
+makefriend = FRIEND_MAP[friend_label]
+bullied = BULLIED_MAP[bullied_label]
+behav_prob = YN_MAP[behav_label]
+learn_dis = YN_MAP[learn_label]
+physactiv = PHYS_MAP[phys_label]
+hoursleep = SLEEP_MAP[sleep_label]
+bmiclass = BMI_MAP[bmi_label]
+repeated = YN_MAP[repeated_label]
+
+row_full = pd.DataFrame([{
+    "SCREENTIME": screentime,
+    "PHYSACTIV": physactiv,
+    "HOURSLEEP": hoursleep,
+    "BMICLASS": bmiclass,
+    "BULLIED_R": bullied,
+    "MAKEFRIEND": makefriend,
+    "REPEATED_BIN": repeated,
+    "FEMALE_BIN": female,
+    "AGE": int(age),
+    "GENZ_BIN": int(genz_bin),
+    "SURVEY_YEAR": int(SURVEY_YEAR),
+    "LEARN_DIS_BIN": learn_dis,
+    "BEHAV_PROB_BIN": behav_prob,
+}])[bundle["clinic_features"]]
+
+anx_prob = float(bundle["anx_full"].predict_proba(row_full)[0, 1] * 100.0)
+dep_prob = float(bundle["dep_full"].predict_proba(row_full)[0, 1] * 100.0)
+
+anx_status = TIER_MAP[int(anx_prob >= CUT_ANX) + int(anx_prob >= CUT_ANX * 1.5)]
+dep_status = TIER_MAP[int(dep_prob >= CUT_DEP) + int(dep_prob >= CUT_DEP * 1.5)]
+
+
+# Live Dashboard Output (Right Column)
+
+with right_col:
+    st.subheader("Estimated Risk")
+
+    m1, m2 = st.columns(2)
+    with m1:
+        st.markdown(
+            f"""
+            <div class="risk-card anx-card">
+                <div class="card-title">Estimated Anxiety Risk</div>
+                <div class="big-num-anx">{anx_prob:.1f}%</div>
+                <div class="status-line">{anx_status}</div>
+                <div class="sub-meta">vs. U.S. avg ({BASE_ANX:.1f}%): <strong>{anx_prob - BASE_ANX:+.1f} pp</strong> | Screening Cutoff: {CUT_ANX:.1f}%</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        st.progress(min(max(int(round(anx_prob)), 0), 100))
+
+    with m2:
+        st.markdown(
+            f"""
+            <div class="risk-card dep-card">
+                <div class="card-title">Estimated Depression Risk</div>
+                <div class="big-num-dep">{dep_prob:.1f}%</div>
+                <div class="status-line">{dep_status}</div>
+                <div class="sub-meta">vs. U.S. avg ({BASE_DEP:.1f}%): <strong>{dep_prob - BASE_DEP:+.1f} pp</strong> | Screening Cutoff: {CUT_DEP:.1f}%</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        st.progress(min(max(int(round(dep_prob)), 0), 100))
+
+    # Live Chart: Full Model 4 Risk vs. Screening Cutoff
+    st.markdown("#### Predicted Risk vs. Clinical Screening Cutoff")
+    fig_bar, ax_bar = plt.subplots(figsize=(8.6, 3.0), dpi=150)
+    fig_bar.patch.set_facecolor("#FFFFFF")
+    ax_bar.set_facecolor("#FFFFFF")
+
+    y_pos = np.array([1.0, 0.0])
+    bar_h = 0.48
+
+    ax_bar.barh(y_pos, [anx_prob, dep_prob], height=bar_h, color=[PLUM, ORANGE], zorder=3)
+
+    ax_bar.vlines(CUT_ANX, 0.65, 1.35, colors=NAVY, linestyles="--", linewidth=2.2, zorder=4)
+    ax_bar.vlines(CUT_DEP, -0.35, 0.35, colors=NAVY, linestyles="--", linewidth=2.2, zorder=4)
+
+    ax_bar.text(
+        CUT_ANX, 1.38, f"Cutoff: {CUT_ANX:.1f}%",
+        ha="center", va="bottom", fontsize=10.5, fontweight="bold", color=NAVY,
+    )
+    ax_bar.text(
+        CUT_DEP, -0.38, f"Cutoff: {CUT_DEP:.1f}%",
+        ha="center", va="top", fontsize=10.5, fontweight="bold", color=NAVY,
+    )
+
+    ax_bar.text(
+        anx_prob + 1.5, 1.0, f"{anx_prob:.1f}%",
+        va="center", fontsize=13, fontweight="bold", color=PLUM, zorder=6,
+        bbox=dict(facecolor="white", edgecolor="none", pad=1.5, alpha=0.85),
+    )
+    ax_bar.text(
+        dep_prob + 1.5, 0.0, f"{dep_prob:.1f}%",
+        va="center", fontsize=13, fontweight="bold", color=ORANGE, zorder=6,
+        bbox=dict(facecolor="white", edgecolor="none", pad=1.5, alpha=0.85),
+    )
+
+    ax_bar.set_yticks(y_pos)
+    ax_bar.set_yticklabels(["Anxiety", "Depression"], fontsize=13, fontweight="bold", color="#111827")
+    ax_bar.set_ylim(-0.68, 1.68)
+    ax_bar.tick_params(axis="x", labelsize=11, colors="#111827")
+    ax_bar.set_xlim(0, min(115, max(anx_prob, dep_prob, CUT_ANX, 25) + 18))
+    ax_bar.set_xlabel("Predicted Risk (%) — Dashed Line = Model 4 Optimal Screening Cutoff (Youden's J)", fontsize=11, fontweight="bold", color="#111827", labelpad=8)
+    ax_bar.spines["top"].set_visible(False)
+    ax_bar.spines["right"].set_visible(False)
+    ax_bar.grid(axis="x", linestyle="--", alpha=0.35, zorder=0)
+    fig_bar.tight_layout()
+    st.pyplot(fig_bar, use_container_width=True)
+    plt.close(fig_bar)
+
+    # Tailored Two-Job Action Plan
+    st.markdown("#### Recommended Two-Job Action Plan")
+    j1, j2 = st.columns(2)
+
+    job1_code = int(age >= 12) + int((age >= 12) and (screentime >= 4))
+    job1_messages = {
+        0: (
+            "<strong>Job 1 — Preventing Harm (Early Habit Building):</strong> "
+            "Under age 12, screen time shows smaller immediate risk slopes. Focus on healthy sleep, "
+            "offline play, and family screen boundaries ahead of the teen transition."
+        ),
+        1: (
+            "<strong>Job 1 — Preventing Harm (Teen On Track):</strong> "
+            "Screen use is currently below the 4-hour daily threshold. Maintain evening screen "
+            "guardrails and physical activity habits through adolescence."
+        ),
+        2: (
+            "<strong>Job 1 — Preventing Harm (4+ Hr Guardrail Active):</strong> "
+            "Teen is at or approaching the 4-hour daily threshold where our causal model shows sharp "
+            "Gen Z anxiety (+6.4 pts) and depression (+5.1 pts) jumps. Apply default 4-hour teen guardrails."
+        ),
+    }
+
+    flag_checks = pd.Series({
+        "trouble making friends": makefriend >= 2,
+        "bullying exposure": bullied >= 2,
+        "behavioral/conduct history": behav_prob == 1,
+        "learning disability": learn_dis == 1,
+    })
+    active_flag_text = ", ".join(flag_checks[flag_checks].index.tolist()) or "age and baseline profile"
+
+    job2_code = int((anx_prob >= CUT_ANX) or (dep_prob >= CUT_DEP))
+    job2_messages = {
+        0: (
+            "<strong>Job 2 — Spotting Risk (Below Cutoff):</strong> "
+            "Social and clinical clues currently point to low risk. Continue routine well-child checkups "
+            "monitoring friendships, bullying, and emotional well-being."
+        ),
+        1: (
+            f"<strong>Job 2 — Spotting Risk (Flagged Above Cutoff):</strong> "
+            f"Elevated risk is driven primarily by <strong>{active_flag_text}</strong>. "
+            "Recommend a proactive pediatric mental-health screen and early counseling support."
+        ),
+    }
+
+    with j1:
+        st.markdown(f'<div class="job1-card">{job1_messages[job1_code]}</div>', unsafe_allow_html=True)
+    with j2:
+        st.markdown(f'<div class="job2-card">{job2_messages[job2_code]}</div>', unsafe_allow_html=True)
+
+st.divider()
+st.caption(
+    "Disclaimer: This Capstone prototype is for panel demonstration only. It is not a clinical diagnostic tool. "
+    "Probabilities reflect calibrated Model 4 Tier 2 Gradient Boosting scores trained on U.S. Census NSCH (2018–2025)."
+)
